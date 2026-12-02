@@ -8,10 +8,9 @@ import {
   getBlogById, 
 } from "../controllers/blog.controller.js";
 import { verifyJWT, verifyAdmin } from "../middlewares/auth.middleware.js";
-import multer from "multer";
+import { upload } from "../middlewares/multer.middleware.js";
 
 const router = express.Router();
-const upload = multer({ dest: "uploads/" });
 
 // Public routes
 router.get("/", getBlogs);

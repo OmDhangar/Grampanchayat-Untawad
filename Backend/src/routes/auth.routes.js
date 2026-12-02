@@ -9,6 +9,7 @@ import jwt from "jsonwebtoken";
 import {ApiError} from "../utils/ApiError.js";
 import {ApiResponse} from "../utils/ApiResponse.js";
 import {User} from "../models/user.model.js";
+import {getCookieOptions} from "../utils/cookies.js";
 
 const router = Router();
 
@@ -38,19 +39,14 @@ router.post("/refresh-token", asyncHandler(async (req, res) => {
     const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
     const user = await User.findById(decoded?._id).select("-password");
     
-    if (!user) {
+    if (!user || user.refreshToken !== refreshToken) {
       throw new ApiError(401, "Invalid refresh token");
     }
 
     const { accessToken, refreshToken: newRefreshToken } = 
       await user.generateAuthTokens();
 
-    const options = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000
-    };
+    const options = getCookieOptions(7 * 24 * 60 * 60 * 1000);
 
     return res
       .status(200)

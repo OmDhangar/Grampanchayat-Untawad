@@ -21,10 +21,10 @@ export const getAllOfficers = asyncHandler(async (req, res) => {
     officers.map(async (officer) => {
       let imageUrl = officer.image;
       
-      // If image is stored as a key (folder/filename), generate full URL
-      if (imageUrl && !imageUrl.startsWith('http')) {
+      // If image is stored as a key or legacy path, generate a signed URL
+      if (imageUrl && (!imageUrl.startsWith('http') || imageUrl.includes('/uploads/'))) {
         try {
-          imageUrl = await getSecureFileUrl(imageUrl);
+          imageUrl = await getSecureFileUrl(imageUrl, req, 3600 * 24);
         } catch (error) {
           console.error(`Error generating URL for officer ${officer._id}:`, error);
         }
@@ -71,9 +71,9 @@ export const createOfficer = asyncHandler(async (req, res) => {
 
   // Generate URL for response
   let imageUrl = imagePath;
-  if (imagePath && !imagePath.startsWith('http')) {
+  if (imagePath && (!imagePath.startsWith('http') || imagePath.includes('/uploads/'))) {
     try {
-      imageUrl = await getSecureFileUrl(imagePath);
+      imageUrl = await getSecureFileUrl(imagePath, req, 3600 * 24);
     } catch (error) {
       console.error('Error generating URL:', error);
     }
@@ -131,9 +131,9 @@ export const updateOfficer = asyncHandler(async (req, res) => {
 
   // Generate URL for response
   let imageUrl = officer.image;
-  if (imageUrl && !imageUrl.startsWith('http')) {
+  if (imageUrl && (!imageUrl.startsWith('http') || imageUrl.includes('/uploads/'))) {
     try {
-      imageUrl = await getSecureFileUrl(imageUrl);
+      imageUrl = await getSecureFileUrl(imageUrl, req, 3600 * 24);
     } catch (error) {
       console.error('Error generating URL:', error);
     }

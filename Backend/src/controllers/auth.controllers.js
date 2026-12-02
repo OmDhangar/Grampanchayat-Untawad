@@ -3,6 +3,7 @@ import {ApiError} from "../utils/ApiError.js"
 import {User} from "../models/user.model.js"
 import {uploadOnCloudinary} from "../utils/cloudinary.js"
 import {ApiResponse} from "../utils/ApiResponse.js"
+import {getCookieOptions, getClearCookieOptions} from "../utils/cookies.js"
 import jwt from "jsonwebtoken";
 
 const generateAccessAndRefereshTokens = async(userId) =>{
@@ -79,22 +80,21 @@ const registerUser = asyncHandler(async function (req,res){
     }
     //Generate access and refresh tokens
     const {accessToken,refreshToken} = await generateAccessAndRefereshTokens(user._id);
-    //Set the cookies for access and refresh tokens
-    const options = {
-        httpOnly: true,
-        //secure: true,
-        secure: process.env.NODE_ENV === 'production',
-    }
+    const accessOptions = getCookieOptions(15 * 60 * 1000);
+    const refreshOptions = getCookieOptions(7 * 24 * 60 * 60 * 1000);
+    const isProd = process.env.NODE_ENV === "production";
 
     return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessOptions)
+    .cookie("refreshToken", refreshToken, refreshOptions)
     .json(
         new ApiResponse(
             200, 
             {
-                user: user, accessToken, refreshToken
+                user: createdUser,
+                accessToken,
+                ...(isProd ? {} : { refreshToken })
             },
             "User registered Successfully"
         )
@@ -125,23 +125,18 @@ const loginUser = asyncHandler(async (req, res) => {
   console.log("generating access and refresh token");
   const { accessToken, refreshToken } = await generateAccessAndRefereshTokens(user._id);
 
-  const loggedInUser = await User.findById(user._id).select("-password");
-
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-  };
+  const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
+  const isProd = process.env.NODE_ENV === "production";
+  const refreshOptions = getCookieOptions(7 * 24 * 60 * 60 * 1000);
 
   return res
     .status(200)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("refreshToken", refreshToken, refreshOptions)
     .json(
       new ApiResponse(200, {
         user: loggedInUser,
         accessToken,
-        refreshToken // Only for development
+        ...(isProd ? {} : { refreshToken })
       }, "User logged in successfully")
     );
 });
@@ -159,11 +154,7 @@ const logoutUser = asyncHandler(async (req,res) => {
                 new: true
             }
         )
-        const options = {
-            httpOnly: true,
-            //secure: true,
-            secure: process.env.NODE_ENV === 'production' || false,
-        }
+        const options = getClearCookieOptions();
         return res.status(200).clearCookie("accessToken",options).clearCookie("refreshToken",options).json(new ApiResponse(200,{},"User Logged Out"))
 })
     
@@ -184,15 +175,14 @@ const logoutUser = asyncHandler(async (req,res) => {
             if(incomingRefreshToken !== user?.refreshToken){
                 throw new ApiError(401,"Refresh Token is expired or used");
             }
-            const options = {
-                httpOnly: true,
-                secure:false,
-            }
-            const {accessToken,newrefreshToken} = await generateAccessAndRefereshTokens(user._id)
+            const accessOptions = getCookieOptions(15 * 60 * 1000);
+            const refreshOptions = getCookieOptions(7 * 24 * 60 * 60 * 1000);
+            const {accessToken, refreshToken: newRefreshToken} = await generateAccessAndRefereshTokens(user._id)
             return res
             .status(200)
-            .cookie("accessToken", accessToken, options)
-            .cookie("refreshToken", newrefreshToken, options)
+            .cookie("accessToken", accessToken, accessOptions)
+            .cookie("refreshToken", newRefreshToken, refreshOptions)
+            .json(new ApiResponse(200, { accessToken }, "Access token refreshed"))
         } catch (error) {
             throw new ApiError(401,"Unauthorized request");
         }

@@ -118,4 +118,12 @@ userSchema.methods.generateRefreshToken = function () {
   );
 };
 
+userSchema.methods.generateAuthTokens = async function () {
+  const accessToken = this.generateAccessToken();
+  const refreshToken = this.generateRefreshToken();
+  this.refreshToken = refreshToken;
+  await this.save({ validateBeforeSave: false });
+  return { accessToken, refreshToken };
+};
+
 export const User = mongoose.model("User",userSchema)

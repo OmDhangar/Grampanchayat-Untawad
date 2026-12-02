@@ -414,12 +414,7 @@ applicationSchema.methods.updateFileLocation = async function(fileIndex, newS3Ke
 
   this.uploadedFiles[fileIndex].s3Key = newS3Key;
   this.uploadedFiles[fileIndex].folder = newFolder;
-  // This path assumes S3. For local storage, it's just the key.
-  // The 'filePath' in localStorage.js is the public URL.
-  // We'll store the key (e.g., 'verified/filename.pdf') in s3Key
-  // and the full URL (e.g., 'http://.../uploads/verified/filename.pdf') in filePath
-  const { getSecureFileUrl } = await import('../utils/localStorage.js');
-  this.uploadedFiles[fileIndex].filePath = await getSecureFileUrl(newS3Key);
+  this.uploadedFiles[fileIndex].filePath = `/uploads/${newS3Key}`;
 
   return await this.save();
 };

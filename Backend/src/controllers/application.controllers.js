@@ -1306,13 +1306,13 @@ const getFileUrls = asyncHandler(async (req, res) => {
     }
 
     try {
-      // CHANGED: Returns local URL
       const url = await getSecureFileUrl(
-        application.generatedCertificate.s3Key || application.generatedCertificate.filePath
+        application.generatedCertificate.s3Key || application.generatedCertificate.filePath,
+        req
       );
       
       return res.status(200).json(
-        new ApiResponse(200, { url }, "Certificate URL generated successfully")
+        new ApiResponse(200, { url, secureUrl: url }, "Certificate URL generated successfully")
       );
     } catch (error) {
       console.error('Error generating certificate URL:', error);
@@ -1395,14 +1395,14 @@ const generateFileSignedUrl = asyncHandler(async (req, res) => {
   }
 
   try {
-    // CHANGED: Returns local URL
-    const signedUrl = await getSecureFileUrl(filePath);
+    const signedUrl = await getSecureFileUrl(filePath, req);
     
     return res.status(200).json(
       new ApiResponse(200, { 
         url: signedUrl,
+        secureUrl: signedUrl,
         fileName: fileName,
-        expiresIn: 'permanent' // Local URLs don't expire
+        expiresIn: `${process.env.FILE_SIGNED_URL_TTL || 300}s`
       }, "Signed URL generated successfully")
     );
   } catch (error) {
@@ -1445,11 +1445,10 @@ const generatePaymentReceiptSignedUrl = asyncHandler(async (req, res) => {
   }
 
   try {
-    // CHANGED: Returns local URL
-    const url = await getSecureFileUrl(application.paymentDetails.receiptUrl);
+    const url = await getSecureFileUrl(application.paymentDetails.receiptUrl, req);
     
     return res.status(200).json(
-      new ApiResponse(200, { url }, "Payment receipt URL generated successfully")
+      new ApiResponse(200, { url, secureUrl: url }, "Payment receipt URL generated successfully")
     );
   } catch (error) {
     console.error('Error generating payment receipt URL:', error);

@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/user.model.js";
+import { getCookieOptions } from "../utils/cookies.js";
 
 export const verifyJWT = asyncHandler(async (req, res, next) => {
   const accessToken = req.headers?.authorization?.replace("Bearer ", "");
@@ -28,7 +29,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
         const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
         const user = await User.findById(decoded?._id).select("-password");
         
-        if (!user) {
+        if (!user || user.refreshToken !== refreshToken) {
           throw new ApiError(401, "Invalid Refresh Token");
         }
 
@@ -37,12 +38,8 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
           await user.generateAuthTokens();
 
         // Set new cookies
-        res.cookie("refreshToken", newRefreshToken, {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: 'strict',
-          maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-        });
+        res.cookie("refreshToken", newRefreshToken, getCookieOptions(7 * 24 * 60 * 60 * 1000));
+        res.setHeader("X-New-Access-Token", newAccessToken);
 
         // Set new user and token
         req.user = user;
@@ -102,12 +99,7 @@ export const verifyAdmin = asyncHandler(async (req, res, next) => {
            
            const newAccessToken = user.generateAccessToken();
            
-           res.cookie("accessToken", newAccessToken, {
-             httpOnly: true,
-             secure: process.env.NODE_ENV === "production",
-             sameSite: "strict",
-             maxAge: 15 * 60 * 1000
-           });
+           res.cookie("accessToken", newAccessToken, getCookieOptions(15 * 60 * 1000));
            
            res.setHeader("X-New-Access-Token", newAccessToken);
            

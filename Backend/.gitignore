@@ -13,6 +13,11 @@ dist-ssr
 *.local
 
 .env
+.env.*
+!.env.example
+storage/
+public/temp/*
+!public/temp/.gitkeep
 
 # Editor directories and files
 .vscode/*

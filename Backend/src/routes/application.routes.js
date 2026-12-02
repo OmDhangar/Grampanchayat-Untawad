@@ -123,8 +123,7 @@ router.get(
     }
 
     let filePath;
-    console.log(application.generatedCertificate.id);
-    if (application.generatedCertificate?._id.toString() === fileId) {
+    if (application.generatedCertificate?._id?.toString() === fileId) {
       filePath = application.generatedCertificate.filePath;
     } else {
       const file = application.uploadedFiles.find(
@@ -137,7 +136,7 @@ router.get(
       throw new ApiError(404, "File path not found");
     }
 
-    const secureUrl = await getSecureFileUrl(filePath);
+    const secureUrl = await getSecureFileUrl(filePath, req);
     
     return res.status(200).json(
       new ApiResponse(200, { secureUrl }, "Secure URL generated successfully")
