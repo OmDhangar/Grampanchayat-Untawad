@@ -1,0 +1,218 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Users, Droplet, Leaf } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
+
+// Department Data
+const departments = [
+  {
+    id: "gp",
+    nameMr: "ग्रामपंचायत सदस्य",
+    nameEn: "Gram Panchayat Members",
+    icon: Users,
+    members: [
+      { name: "सौ. मनिषा राजकपूर मराठे ", position: " लोकनियुक्त सरपंच", ward: "१" },
+      { name: "श्री. सखाराम राजाराम पाटील ", position: "उपसरपंच", ward: "२" },
+      { name: "श्री. गणेश रघुनाथ न्हावी", position: "सदस्य", ward: "१" },
+      { name: "श्री. भिका काळू शिरसाठ", position: "सदस्या", ward: "१" },
+      { name: "सौ. भारती राजेंद्र भिल", position: "सदस्या", ward: "3" },
+      { name: "सौ. मोतनबाई नरेंद्र चव्हाण", position: "सदस्या", ward: "१" },
+      { name: "सौ.अरुणबाई विनोद पारधी ", position: "सदस्या", ward: "२" },
+      { name: "सौ. जिजाबाई सखाराम पवार ", position: "सदस्या", ward: "२" },
+      { name: "सौ. जशोदाबाई  दत्तू कोळी", position: "सदस्या", ward: "३" },
+      { name: "श्री. कृष्णा जामसिंग पारधी ", position: "सदस्य", ward: "३" },
+    ],
+  },
+  {
+    id: "water",
+    nameMr: "ग्राम आरोग्य,पोषण, पाणीपुरवठा व स्वच्छता समिती ",
+    nameEn: "Rural Water Supply & Sanitation Committee",
+    icon: Droplet,
+    members: [
+      { name: "सौ. मनिषा राजकपूर मराठे ", position: " लोकनियुक्त सरपंच" },
+      { name: "श्री. सखाराम राजाराम पाटील ", position: "उपसरपंच"},
+      { name: "श्री. गणेश रघुनाथ न्हावी", position: "सदस्य" },
+      { name: "श्री. भिका काळू शिरसाठ", position: "सदस्या"},
+      { name: "सौ. भारती राजेंद्र भिल", position: "सदस्या" },
+      { name: "सौ. मोतनबाई नरेंद्र चव्हाण", position: "सदस्या" },
+      { name: "सौ.अरुणबाई विनोद पारधी ", position: "सदस्या" },
+      { name: "सौ. जिजाबाई सखाराम पवार ", position: "सदस्या" },
+      { name: "सौ. जशोदाबाई  दत्तू कोळी", position: "सदस्या" },
+      { name: "श्री. कृष्णा जामसिंग पारधी ", position: "सदस्य" },
+    ],
+  },
+  {
+    id: "sanitation",
+    nameMr: "बांधकाम समिती ",
+    nameEn: "Construction Committee",
+    icon: Leaf,
+    members: [
+      { name: "सौ. मनिषा राजकपूर मराठे ",position: "अध्यक्ष" },
+      { name: "सौ.अरुणबाई विनोद पारधी ", position: "सदस्या" },
+      { name: "सौ. भारती राजेंद्र भिल", position: "सदस्या" },
+      { name: "सौ. जिजाबाई सखाराम पवार ", position: "सदस्या" },
+      { name: "श्री. सखाराम राजाराम पाटील ",  position: " सदस्य" },
+     
+    ],
+  },
+];
+
+const Members: React.FC = () => {
+  const [activeDept, setActiveDept] = useState(departments[0]);
+  const { language } = useLanguage();
+
+  const deptColors: Record<string, any> = {
+    gp: { primary: "green-600", light: "green-50", hover: "green-100", text: "green-700", border: "green-200" },
+    water: { primary: "sky-600", light: "sky-50", hover: "sky-100", text: "sky-700", border: "sky-200" },
+    sanitation: { primary: "amber-600", light: "amber-50", hover: "amber-100", text: "amber-700", border: "amber-200" },
+  };
+
+  const getColor = (id: string) => deptColors[id] || deptColors.gp;
+
+  const getDeptName = (dept: typeof departments[0]) =>
+    language === "mr" ? dept.nameMr : dept.nameEn;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      <section className="bg-gradient-to-r from-green-50 to-blue-50 py-12 md:py-16 px-4">
+        <div className="container mx-auto max-w-5xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              {language === "mr" ? "विभाग आणि समित्या" : "Departments & Committees"}
+            </h1>
+            <p className="text-lg text-gray-600">
+              {language === "mr"
+                ? "ग्रामपंचायत विभाग, समित्या आणि त्यांचे सदस्य"
+                : "Gram Panchayat Departments, Committees and Members"}
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-20 px-4">
+        <div className="container mx-auto max-w-5xl">
+          <div className="grid md:grid-cols-4 gap-6">
+            <div className="md:col-span-1">
+              <div className="sticky top-4 bg-white rounded-lg shadow-md p-4 border border-gray-200">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4 pb-2 border-b">
+                  {language === "mr" ? "विभाग" : "Departments"}
+                </h2>
+                <div className="space-y-2">
+                  {departments.map((dept) => (
+                    <motion.button
+                      key={dept.id}
+                      onClick={() => setActiveDept(dept)}
+                      whileHover={{ scale: 1.02 }}
+                      className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-200 ${
+                        activeDept.id === dept.id
+                          ? "bg-green-600 text-white shadow-lg"
+                          : "bg-gray-50 text-gray-700 hover:bg-green-100"
+                      }`}
+                    >
+                      <dept.icon className="w-5 h-5 flex-shrink-0" />
+                      <span className="text-sm font-medium text-left">
+                        {getDeptName(dept)}
+                      </span>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-3">
+              <motion.div
+                key={activeDept.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="bg-white rounded-lg shadow-md border border-gray-200 p-6"
+              >
+                <div className="flex items-center gap-4 mb-6 pb-4 border-b">
+                  <div className={`p-3 rounded-lg bg-${getColor(activeDept.id).light}`}>
+                      <activeDept.icon className={`w-8 h-8 text-${getColor(activeDept.id).text}`} />
+                    </div>
+                  <div>
+                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+                      {getDeptName(activeDept)}
+                    </h2>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {language === "mr"
+                        ? `${activeDept.members.length} सदस्य`
+                        : `${activeDept.members.length} Members`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm md:text-base">
+                    <thead>
+                      <tr className={`bg-${getColor(activeDept.id).light} border-b-2 border-${getColor(activeDept.id).border}`}>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                          {language === "mr" ? "अ.क्र." : "No."}
+                        </th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                          {language === "mr" ? "नाव" : "Name"}
+                        </th>
+                        <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                          {language === "mr" ? "पद" : "Position"}
+                        </th>
+                        {activeDept.id === "gp" && (
+                          <th className="px-4 py-3 text-left font-semibold text-gray-700">
+                            {language === "mr" ? "प्रभाग" : "Ward"}
+                          </th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeDept.members.map((member, index) => (
+                        <motion.tr
+                          key={index}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: index * 0.05 }}
+                          className="border-b hover:bg-gray-50 transition-colors"
+                        >
+                          <td className="px-4 py-3 text-gray-700 font-medium">
+                            {index + 1}
+                          </td>
+                          <td className="px-4 py-3 text-gray-800 font-semibold">{member.name}</td>
+                          <td className="px-4 py-3 text-gray-700">{member.position}</td>
+                          {activeDept.id === "gp" && (
+                            <td className="px-4 py-3 text-gray-700 font-medium">
+                              {member.ward || "-"}
+                            </td>
+                          )}
+                        </motion.tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                  <div className="mt-6 pt-4 border-t flex gap-4 text-sm">
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <div className={`w-2 h-2 bg-${getColor(activeDept.id).primary} rounded-full`} />
+                    {language === "mr"
+                      ? `एकूण: ${activeDept.members.length} सदस्य`
+                      : `Total: ${activeDept.members.length} Members`}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Members;
